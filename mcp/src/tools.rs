@@ -193,11 +193,40 @@ fn ui_tools() -> Vec<Tool> {
     ]
 }
 
+const EXTENSION_ID: &str = "Extension id from list_extensions.";
+
+fn extension_tools() -> Vec<Tool> {
+    vec![
+        tool("list_extensions", "extensions.list", "List Zen's extensions: id, name, version, enabled, pinned, local, permissions. Also lists local extensions that failed to load.", Value::Null, &[]),
+        tool("set_extension", "extensions.set", "Turn an extension on or off, pin it to or unpin it from the toolbar, or allow it in private windows.", json!({
+            "id": { "type": "string", "description": EXTENSION_ID },
+            "enabled": { "type": "boolean" },
+            "pinned": { "type": "boolean" },
+            "privateBrowsing": { "type": "boolean" },
+        }), &["id"]),
+        tool("add_local_extension", "extensions.add", "Install an unsigned extension from this computer and keep it across restarts. It runs with every permission its manifest asks for, so add only code the user trusts. Chrome extensions get a fixed id and a background script list in a patched copy.", json!({
+            "path": { "type": "string", "description": "Absolute path of a folder with a manifest.json, or of an .xpi or .zip file." },
+        }), &["path"]),
+        tool("reload_extension", "extensions.reload", "Restart an extension. A local one is read again from its folder first.", json!({
+            "id": { "type": "string", "description": EXTENSION_ID },
+        }), &["id"]),
+        tool("remove_extension", "extensions.remove", "Uninstall an extension. Its settings and data are deleted. Give path instead of id to forget a local extension that failed to load.", json!({
+            "id": { "type": "string", "description": EXTENSION_ID },
+            "path": { "type": "string" },
+        }), &[]),
+        tool("update_extensions", "extensions.update", "Check every store extension for a newer version and install what is found.", Value::Null, &[]),
+        tool("open_extension_options", "extensions.options", "Open an extension's settings page.", json!({
+            "id": { "type": "string", "description": EXTENSION_ID },
+        }), &["id"]),
+    ]
+}
+
 /// Every tool, in the order clients see them.
 pub fn all() -> Vec<Tool> {
     let mut tools = tab_tools();
     tools.extend(group_tools());
     tools.extend(page_tools());
+    tools.extend(extension_tools());
     tools.extend(ui_tools());
     tools
 }

@@ -36,6 +36,7 @@ Copy-Item (Join-Path $repo 'bridge\zen-mods-config.js') $loader -Force
 Copy-Item (Join-Path $repo 'bridge\zen-mods-prefs.js') $prefs -Force
 New-Item -ItemType Directory -Force (Join-Path $modules 'animations') | Out-Null
 Copy-Item (Join-Path $repo 'bridge\zenmods\*.mjs') $modules -Force
+Copy-Item (Join-Path $repo 'bridge\zenmods\*.css') $modules -Force
 Copy-Item (Join-Path $repo 'mods\animations\chrome.css') (Join-Path $modules 'animations\chrome.css') -Force
 
 # Each extension folder gets the shared background script next to its own manifest and config.

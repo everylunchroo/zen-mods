@@ -24,6 +24,12 @@ export function topWindow() {
   return win;
 }
 
+/** A file path in the form this system's file APIs accept: callers may pass forward slashes. */
+export function nativePath(path) {
+  const text = String(path);
+  return Services.appinfo.OS === "WINNT" ? text.replaceAll("/", "\\") : text;
+}
+
 /** A small integer that stays the same for the life of the tab. */
 export function tabId(tab) {
   if (!ids.has(tab)) {

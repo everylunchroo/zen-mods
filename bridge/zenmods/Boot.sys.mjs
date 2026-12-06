@@ -5,13 +5,15 @@
  *   zenmods.bridge.enabled   bool    start the local control bridge used by zen-mcp (default true)
  *   zenmods.newtab.url       string  page opened by "new tab"; empty keeps Zen's own behaviour
  *   zenmods.animations.enabled bool  load the animations stylesheet (default true)
- *   zenmods.extensions.enabled bool  load the extensions in zenmods/extensions (default true)
+ *   zenmods.extensions.enabled bool  load local extensions at startup (default true)
+ *   zenmods.extensions.hub.enabled bool  add the Extensions toolbar button and panel (default true)
  */
 
 const PREF_BRIDGE = "zenmods.bridge.enabled";
 const PREF_NEWTAB = "zenmods.newtab.url";
 const PREF_ANIMATIONS = "zenmods.animations.enabled";
 const PREF_EXTENSIONS = "zenmods.extensions.enabled";
+const PREF_HUB = "zenmods.extensions.hub.enabled";
 const PREF_ZEN_REPLACE_NEWTAB = "zen.urlbar.replace-newtab";
 const DEFAULT_NEWTAB = "https://www.google.com/";
 const ANIMATIONS_SHEET = "resource://zenmods/animations/chrome.css";
@@ -24,6 +26,7 @@ function setDefaults() {
   defaults.setBoolPref(PREF_BRIDGE, true);
   defaults.setBoolPref(PREF_ANIMATIONS, true);
   defaults.setBoolPref(PREF_EXTENSIONS, true);
+  defaults.setBoolPref(PREF_HUB, true);
   defaults.setStringPref(PREF_NEWTAB, DEFAULT_NEWTAB);
 }
 
@@ -71,6 +74,13 @@ function onWindowReady(win) {
   }
   if (Services.prefs.getBoolPref(PREF_BRIDGE, true)) {
     ChromeUtils.importESModule("resource://zenmods/Bridge.sys.mjs").startBridge();
+  }
+  if (Services.prefs.getBoolPref(PREF_HUB, true)) {
+    try {
+      ChromeUtils.importESModule("resource://zenmods/ExtensionsHub.sys.mjs").installHub(win);
+    } catch (error) {
+      console.error("[zen-mods] extensions panel failed to load", error);
+    }
   }
   if (Services.prefs.getBoolPref(PREF_EXTENSIONS, true)) {
     // Reports its own failures; a broken extension must not stop the rest of zen-mods.

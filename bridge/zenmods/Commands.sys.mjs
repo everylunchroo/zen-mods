@@ -3,6 +3,7 @@
  * Tab, group and workspace commands run in the browser window; page commands live in Page.sys.mjs.
  */
 
+import { EXTENSION_COMMANDS } from "resource://zenmods/Extensions.sys.mjs";
 import { PAGE_COMMANDS, screenshotWindow } from "resource://zenmods/Page.sys.mjs";
 import { tabById, tabId, topWindow, waitForLoad } from "resource://zenmods/Tabs.sys.mjs";
 
@@ -365,4 +366,5 @@ export const COMMANDS = {
   ...WORKSPACE_COMMANDS,
   ...UI_COMMANDS,
   ...PAGE_COMMANDS,
+  ...EXTENSION_COMMANDS,
 };

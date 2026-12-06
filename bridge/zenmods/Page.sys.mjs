@@ -3,7 +3,7 @@
  * document is forwarded to PageChild.sys.mjs, which runs inside the tab's content process.
  */
 
-import { targetTab, topWindow } from "resource://zenmods/Tabs.sys.mjs";
+import { nativePath, targetTab, topWindow } from "resource://zenmods/Tabs.sys.mjs";
 
 const ACTOR = "ZenModsPage";
 const XHTML = "http://www.w3.org/1999/xhtml";
@@ -88,8 +88,7 @@ export async function screenshotWindow(win, maxWidth) {
 /** Opens the files here, where the disk is readable, and hands them to the page actor. */
 async function upload(params) {
   // Windows callers often write C:/dir/file; the file APIs here only take backslashes.
-  const native = path => (Services.appinfo.OS === "WINNT" ? path.replaceAll("/", "\\") : path);
-  const paths = [params.paths ?? []].flat().map(path => native(String(path)));
+  const paths = [params.paths ?? []].flat().map(nativePath);
   if (!paths.length) {
     throw new Error("paths is required: one or more absolute file paths");
   }
