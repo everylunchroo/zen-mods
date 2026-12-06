@@ -6,6 +6,10 @@ Local mods for [Zen Browser](https://zen-browser.app) on Windows:
   folders, workspaces, page clicks and typing, screenshots, and the browser interface itself.
 - **Fluid Motion** — animations for tabs, groups, the sidebar, buttons, menus and the address bar.
 - **New tab page** — "new tab" opens a URL (Google by default) instead of Zen's floating address bar.
+- **Assistant shortcuts** — two small unofficial extensions, "Claude for Zen" and "ChatGPT for Zen":
+  a toolbar button, right-click "Ask about selection / link / page", an address-bar keyword
+  (`claude`, `gpt`) and a shortcut (Alt+Shift+C, Alt+Shift+G). They open the assistant's own site
+  with the prompt filled in. They do not control the browser; zen-mcp does that.
 
 ```text
 MCP client ⇄ zen-mcp.exe (stdio) ⇄ HTTP on 127.0.0.1 ⇄ bridge inside Zen ⇄ page actor in each tab
@@ -26,6 +30,15 @@ Restart Zen. Then register the server with your MCP client, for example in Claud
 claude mcp add zen -s user -- C:\dev\zen-mods\bin\zen-mcp.exe
 ```
 
+Other clients take the same command:
+
+```powershell
+codex mcp add zen -- C:\dev\zen-mods\bin\zen-mcp.exe
+```
+
+For Claude Desktop, add `"zen": { "command": "C:\\dev\\zen-mods\\bin\\zen-mcp.exe" }` under
+`mcpServers` in `%APPDATA%\Claude\claude_desktop_config.json`.
+
 `.\scripts\install.ps1 -Uninstall` removes everything from the Zen folder. Run the install script
 again after a Zen update if the mods stop loading, and after any edit in this repository.
 
@@ -37,6 +50,11 @@ again after a Zen update if the mods stop loading, and after any edit in this re
 | `zen-mods-config.js` | Loader: maps `resource://zenmods/` and starts `Boot.sys.mjs` |
 | `zenmods\*.sys.mjs` | Bridge, commands, page actor, motion |
 | `zenmods\animations\chrome.css` | Fluid Motion stylesheet |
+| `zenmods\extensions\<name>\` | The assistant shortcut extensions |
+
+The extensions are unsigned, so the loader installs them as temporary add-ons at every start, the
+way `about:debugging` does. Zen's signature check stays on for every other add-on. Each extension
+asks for the `contextMenus` permission only and has a fixed id, so its settings survive restarts.
 
 ## Settings (`about:config`)
 
@@ -45,6 +63,7 @@ again after a Zen update if the mods stop loading, and after any edit in this re
 | `zenmods.bridge.enabled` | `true` | Start the control bridge. Needs a restart. |
 | `zenmods.newtab.url` | `https://www.google.com/` | Page for new tabs. Empty restores Zen's behaviour. |
 | `zenmods.animations.enabled` | `true` | Load Fluid Motion. |
+| `zenmods.extensions.enabled` | `true` | Load the assistant shortcut extensions. Needs a restart. |
 | `mod.fluidmotion.no-page-fade` | unset | Turn off the fade when switching tabs. |
 | `mod.fluidmotion.no-popups` | unset | Turn off menu and panel animations. |
 

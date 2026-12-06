@@ -38,6 +38,18 @@ New-Item -ItemType Directory -Force (Join-Path $modules 'animations') | Out-Null
 Copy-Item (Join-Path $repo 'bridge\zenmods\*.mjs') $modules -Force
 Copy-Item (Join-Path $repo 'mods\animations\chrome.css') (Join-Path $modules 'animations\chrome.css') -Force
 
+# Each extension folder gets the shared background script next to its own manifest and config.
+$extensions = Join-Path $modules 'extensions'
+$shared = Join-Path $repo 'extensions\assistant\background.js'
+$sources = Get-ChildItem (Join-Path $repo 'extensions') -Directory |
+    Where-Object { Test-Path (Join-Path $_.FullName 'manifest.json') }
+foreach ($source in $sources) {
+    $target = Join-Path $extensions $source.Name
+    New-Item -ItemType Directory -Force $target | Out-Null
+    Copy-Item (Join-Path $source.FullName '*') $target -Force
+    Copy-Item $shared $target -Force
+}
+
 # The MCP server runs from bin\ so that a later "cargo build" is not blocked by a running copy.
 $built = Join-Path $repo 'mcp\target\release\zen-mcp.exe'
 if (Test-Path $built) {

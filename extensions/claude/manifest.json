@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Claude for Zen (unofficial)",
+  "version": "0.1.0",
+  "description": "Open Claude from the toolbar, the address bar or the right-click menu. An independent shortcut, not made by or affiliated with the maker of Claude.",
+  "browser_specific_settings": { "gecko": { "id": "claude@zen-mods.local", "strict_min_version": "128.0" } },
+  "permissions": ["contextMenus"],
+  "icons": { "48": "icon.svg", "96": "icon.svg" },
+  "action": { "default_title": "Open Claude", "default_icon": "icon.svg" },
+  "background": { "scripts": ["config.js", "background.js"] },
+  "omnibox": { "keyword": "claude" },
+  "commands": { "_execute_action": { "suggested_key": { "default": "Alt+Shift+C" }, "description": "Open Claude" } }
+}
