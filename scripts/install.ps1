@@ -43,10 +43,20 @@ $built = Join-Path $repo 'mcp\target\release\zen-mcp.exe'
 if (Test-Path $built) {
     $bin = Join-Path $repo 'bin'
     New-Item -ItemType Directory -Force $bin | Out-Null
-    try {
-        Copy-Item $built (Join-Path $bin 'zen-mcp.exe') -Force
-    } catch {
-        Write-Warning "zen-mcp.exe is in use and was not updated. Close the MCP client and run this again."
+    $target = Join-Path $bin 'zen-mcp.exe'
+    $old = Join-Path $bin 'zen-mcp.old.exe'
+    $same = (Test-Path $target) -and ((Get-FileHash $built).Hash -eq (Get-FileHash $target).Hash)
+    if (-not $same) {
+        try {
+            Copy-Item $built $target -Force
+        } catch {
+            # A running copy cannot be overwritten, but Windows lets it be renamed. MCP clients
+            # that are open keep the old file; new ones start the new build.
+            Remove-Item $old -Force -Confirm:$false -ErrorAction SilentlyContinue
+            Rename-Item $target $old
+            Copy-Item $built $target
+            Write-Warning "zen-mcp.exe was in use. Restart your MCP client to get the new build."
+        }
     }
 }
 Write-Output "zen-mods installed in $ZenDir. Restart Zen to load it."

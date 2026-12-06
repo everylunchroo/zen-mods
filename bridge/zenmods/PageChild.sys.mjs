@@ -2,7 +2,7 @@
  * Runs inside the content process of a tab. Reads the page and performs input on it.
  *
  * snapshot gives every interactive element a short ref ("e7"). click and type accept that ref,
- * a CSS selector, or viewport coordinates.
+ * a CSS selector, or viewport coordinates. upload fills a file input.
  */
 
 const INTERACTIVE = [
@@ -14,6 +14,7 @@ const MAX_ELEMENTS = 400;
 const MAX_NAME = 100;
 const MAX_HREF = 200;
 const DEFAULT_TEXT_LIMIT = 20000;
+const FILE_INPUT = "input[type=file]";
 const KEY_CODES = {
   Enter: 13, Tab: 9, Escape: 27, Backspace: 8, Delete: 46, " ": 32, ArrowLeft: 37, ArrowUp: 38,
   ArrowRight: 39, ArrowDown: 40, Home: 36, End: 35, PageUp: 33, PageDown: 34,
@@ -38,6 +39,7 @@ export class ZenModsPageChild extends JSWindowActorChild {
       type: () => this.#type(data),
       press: () => this.#press(data),
       scroll: () => this.#scroll(data),
+      upload: () => this.#upload(data),
       eval: () => this.#eval(data),
     };
     if (!handlers[name]) {
@@ -277,6 +279,44 @@ export class ZenModsPageChild extends JSWindowActorChild {
     return this.#pageInfo();
   }
 
+  /** First match in the document or in any shadow tree below it. */
+  #findDeep(selector, root = this.document) {
+    const direct = root.querySelector(selector);
+    if (direct) {
+      return direct;
+    }
+    for (const host of root.querySelectorAll("*")) {
+      const shadow = host.openOrClosedShadowRoot;
+      const found = shadow ? this.#findDeep(selector, shadow) : null;
+      if (found) {
+        return found;
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Puts files into a file input, as if the user had picked them in the file dialog. The File
+   * objects are made in the parent process, which can read the disk; this process cannot.
+   */
+  #upload({ ref, selector, files }) {
+    // File inputs are usually hidden, so the page's first one is the default target.
+    const input = this.#resolve({ ref, selector }) ?? this.#findDeep(FILE_INPUT);
+    if (!input) {
+      throw new Error("the page has no file input; give ref or selector");
+    }
+    if (input.localName !== "input" || input.type !== "file") {
+      throw new Error(`that element is a ${input.localName}, not a file input`);
+    }
+    if (files.length > 1 && !input.multiple) {
+      throw new Error("that file input accepts one file only");
+    }
+    input.mozSetFileArray(files);
+    input.dispatchEvent(new this.#win.Event("input", { bubbles: true, composed: true }));
+    input.dispatchEvent(new this.#win.Event("change", { bubbles: true }));
+    return { uploaded: files.map(file => ({ name: file.name, size: file.size })), accept: input.accept || null };
+  }
+
   /** Runs code as the page itself (page principal), as the body of an async function. */
   async #eval({ code }) {
     const win = this.#win;
@@ -286,9 +326,11 @@ export class ZenModsPageChild extends JSWindowActorChild {
         Cu.exportFunction(value => resolve(value), sandbox, { defineAs: "__zenModsResolve" });
         Cu.exportFunction(message => reject(new Error(message)), sandbox, { defineAs: "__zenModsReject" });
         Cu.evalInSandbox(
-          `(async () => { ${String(code)}\n })().then(` +
-            `value => __zenModsResolve(JSON.stringify(value === undefined ? null : value) ?? "null"),` +
-            `error => __zenModsReject(String(error && error.stack || error)))`,
+          // Serialising is its own step, so a value that cannot be serialised is reported
+          // as an error instead of leaving the request waiting forever.
+          `(async () => { ${String(code)}\n })()` +
+            `.then(value => JSON.stringify(value === undefined ? null : value) ?? "null")` +
+            `.then(__zenModsResolve, error => __zenModsReject(String(error) + (error && error.stack ? " @ " + error.stack : "")))`,
           sandbox
         );
       });

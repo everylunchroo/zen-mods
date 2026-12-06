@@ -58,12 +58,16 @@ Transparent Zen mod runs its own.
 | Tabs | `list_tabs` `open_tab` `close_tabs` `activate_tab` `move_tab` `rename_tab` `pin_tab` `navigate` `duplicate_tab` `unload_tabs` `mute_tab` |
 | Groups and folders | `list_groups` `create_group` `update_group` `remove_group` |
 | Workspaces | `list_workspaces` `switch_workspace` |
-| Page | `snapshot` `page_text` `click` `type_text` `press_key` `scroll` `eval_page` `screenshot` |
+| Page | `snapshot` `page_text` `click` `type_text` `press_key` `scroll` `upload_file` `eval_page` `screenshot` |
 | Browser interface | `ui_state` `ui_set` `ui_query` `ui_click` `ui_eval` `ui_screenshot` |
 | Preferences | `get_pref` `set_pref` |
 
 Page tools work on background tabs and on a minimised window. `snapshot` returns element
 references (`e1`, `e2`, …) that `click` and `type_text` accept.
+
+`upload_file` puts local files into a file input, hidden ones and ones inside shadow DOM included,
+and fires the `input` and `change` events a site waits for. Any file the Zen process can read can
+be handed to any page this way, so treat access to the bridge like access to your files.
 
 ## Security
 

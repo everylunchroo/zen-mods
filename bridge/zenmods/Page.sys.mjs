@@ -85,6 +85,28 @@ export async function screenshotWindow(win, maxWidth) {
   return encode(win, bitmap, "jpeg");
 }
 
+/** Opens the files here, where the disk is readable, and hands them to the page actor. */
+async function upload(params) {
+  // Windows callers often write C:/dir/file; the file APIs here only take backslashes.
+  const native = path => (Services.appinfo.OS === "WINNT" ? path.replaceAll("/", "\\") : path);
+  const paths = [params.paths ?? []].flat().map(path => native(String(path)));
+  if (!paths.length) {
+    throw new Error("paths is required: one or more absolute file paths");
+  }
+  for (const path of paths) {
+    if (!PathUtils.isAbsolute(path)) {
+      throw new Error(`not an absolute path: ${path}`);
+    }
+    const info = await IOUtils.stat(path).catch(() => null);
+    if (info?.type !== "regular") {
+      throw new Error(`no such file: ${path}`);
+    }
+  }
+  const { win } = browserFor(params);
+  const files = await Promise.all(paths.map(path => win.File.createFromFileName(path)));
+  return ask("upload", { tab: params.tab, ref: params.ref, selector: params.selector, files });
+}
+
 export const PAGE_COMMANDS = {
   "page.screenshot": screenshotPage,
   "page.snapshot": params => ask("snapshot", params),
@@ -93,5 +115,6 @@ export const PAGE_COMMANDS = {
   "page.type": params => ask("type", params),
   "page.press": params => ask("press", params),
   "page.scroll": params => ask("scroll", params),
+  "page.upload": upload,
   "page.eval": params => ask("eval", params),
 };

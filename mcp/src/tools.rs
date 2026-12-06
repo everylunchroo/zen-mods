@@ -155,6 +155,12 @@ fn page_tools() -> Vec<Tool> {
             "dy": { "type": "number" },
             "to": { "type": "string", "enum": ["top", "bottom"] },
         }), &[]),
+        tool("upload_file", "page.upload", "Put local files into a file input, as if picked in the file dialog. Targets the page's first file input when no ref or selector is given.", json!({
+            "tab": { "type": "integer", "description": TAB },
+            "ref": { "type": "string", "description": REF },
+            "selector": { "type": "string", "description": SELECTOR },
+            "paths": { "type": "array", "items": { "type": "string" }, "description": "Absolute paths of files on this computer." },
+        }), &["paths"]),
         tool("eval_page", "page.eval", "Run JavaScript in the page as the body of an async function. Use return to send back a JSON value.", json!({
             "tab": { "type": "integer", "description": TAB },
             "code": { "type": "string" },
