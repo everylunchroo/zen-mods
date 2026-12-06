@@ -1,0 +1,175 @@
+/*
+ * Fluid Motion for Zen Browser.
+ *
+ * Every animation here moves only transform, opacity, clip-path or colour, so nothing triggers
+ * layout while it runs. Keyframe animations use "backwards" fill only: once finished they hold no
+ * property, and other mods keep full control of the element.
+ *
+ * Preferences (about:config, boolean):
+ *   mod.fluidmotion.no-page-fade   turn off the fade when switching tabs
+ *   mod.fluidmotion.no-popups      turn off menu and panel animations
+ */
+
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --fm-fast: 120ms;
+    --fm-base: 180ms;
+    --fm-slow: 260ms;
+    --fm-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --fm-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+    --fm-shift: 10px;
+  }
+
+  @keyframes fm-tab-in {
+    from {
+      opacity: 0;
+      transform: translateX(calc(-1 * var(--fm-shift))) scale(0.96);
+    }
+  }
+
+  @keyframes fm-rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px) scale(0.985);
+    }
+  }
+
+  @keyframes fm-drop-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+
+  @keyframes fm-pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.94);
+    }
+  }
+
+  @keyframes fm-slide-in {
+    from {
+      opacity: 0;
+      transform: translateX(calc(-1 * var(--fm-shift)));
+    }
+  }
+
+  /* ---- Tabs: opening, regrouping, expanding a group ---- */
+
+  .tabbrowser-tab[fadein]:not([zen-empty-tab], [zen-glance-tab]) > .tab-stack {
+    animation: fm-tab-in var(--fm-base) var(--fm-out) backwards;
+  }
+
+  .tabbrowser-tab[zen-essential][fadein] > .tab-stack {
+    animation: fm-pop-in var(--fm-slow) var(--fm-spring) backwards;
+  }
+
+  .tab-background {
+    transition:
+      background-color var(--fm-base) ease,
+      box-shadow var(--fm-base) ease,
+      opacity var(--fm-base) ease;
+  }
+
+  .tab-icon-stack,
+  .tab-close-button,
+  .tab-reset-button {
+    transition:
+      transform var(--fm-fast) var(--fm-out),
+      opacity var(--fm-fast) ease,
+      background-color var(--fm-base) ease;
+  }
+
+  .tabbrowser-tab:hover:not([zen-essential]) .tab-icon-stack {
+    transform: scale(1.08);
+  }
+
+  :is(.tab-close-button, .tab-reset-button):active {
+    transform: scale(0.82);
+  }
+
+  /* ---- Tab groups and folders ---- */
+
+  tab-group > .tab-group-label-container {
+    animation: fm-pop-in var(--fm-slow) var(--fm-spring) backwards;
+    transition:
+      background-color var(--fm-base) ease,
+      transform var(--fm-fast) var(--fm-out);
+  }
+
+  tab-group > .tab-group-label-container:active {
+    transform: scale(0.97);
+  }
+
+  /* ---- Switching tabs: the page rises in. Skipped while Transparent Zen runs its own. ---- */
+
+  @media not (-moz-pref("mod.fluidmotion.no-page-fade")) {
+    @media not (-moz-pref("mod.sameerasw.zen_tab_switch_anim")) {
+      #tabbrowser-tabpanels > .browserSidebarContainer.deck-selected:not([zen-split="true"]) {
+        animation: fm-rise-in var(--fm-base) var(--fm-out) backwards;
+      }
+    }
+  }
+
+  /* ---- Sidebar: contents settle in after it expands or collapses ---- */
+
+  :root[zen-sidebar-expanded="true"] #navigator-toolbox :is(.tab-label-container, .tab-group-label, .toolbarbutton-text) {
+    animation: fm-slide-in var(--fm-slow) var(--fm-out) backwards;
+  }
+
+  :root:not([zen-sidebar-expanded="true"]) #navigator-toolbox .tab-icon-stack {
+    animation: fm-pop-in var(--fm-base) var(--fm-spring) backwards;
+  }
+
+  /* ---- Buttons ---- */
+
+  .toolbarbutton-1 > :is(.toolbarbutton-icon, .toolbarbutton-badge-stack, .toolbarbutton-text),
+  .urlbar-page-action,
+  .urlbar-icon,
+  .identity-box-button,
+  #tabs-newtab-button,
+  .subviewbutton,
+  .zen-workspace-icon {
+    transition:
+      transform var(--fm-fast) var(--fm-out),
+      background-color var(--fm-base) ease,
+      outline-color var(--fm-base) ease,
+      opacity var(--fm-base) ease;
+  }
+
+  .toolbarbutton-1:not([disabled]):active > :is(.toolbarbutton-icon, .toolbarbutton-badge-stack),
+  :is(.urlbar-page-action, .urlbar-icon, .identity-box-button):active {
+    transform: scale(0.86);
+  }
+
+  #tabs-newtab-button:active,
+  .subviewbutton:not([disabled]):active {
+    transform: scale(0.97);
+  }
+
+  /* ---- Address bar results ---- */
+
+  #urlbar[open] .urlbarView {
+    animation: fm-drop-in var(--fm-base) var(--fm-out) backwards;
+  }
+
+  .urlbarView-row-inner {
+    transition: background-color var(--fm-fast) ease;
+  }
+
+  /* ---- Menus and panels ---- */
+
+  @media not (-moz-pref("mod.fluidmotion.no-popups")) {
+    menupopup::part(content),
+    panel:not([animate])::part(content) {
+      transform-origin: top center;
+      animation: fm-pop-in var(--fm-fast) var(--fm-out) backwards;
+    }
+
+    menuitem,
+    menu {
+      transition: background-color var(--fm-fast) ease;
+    }
+  }
+}

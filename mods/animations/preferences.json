@@ -1,0 +1,12 @@
+[
+  {
+    "property": "mod.fluidmotion.no-page-fade",
+    "label": "Turn off the fade when switching tabs",
+    "type": "checkbox"
+  },
+  {
+    "property": "mod.fluidmotion.no-popups",
+    "label": "Turn off menu and panel animations",
+    "type": "checkbox"
+  }
+]
