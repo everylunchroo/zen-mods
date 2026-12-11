@@ -185,7 +185,7 @@ export class ZenModsPageChild extends JSWindowActorChild {
     if (!target) {
       throw new Error(`nothing at ${x}, ${y}`);
     }
-    const view = target.ownerGlobal;
+    const view = target.ownerDocument.defaultView;
     const fire = (kind, type, detail, held) =>
       target.dispatchEvent(new view[kind](type, {
         bubbles: true, cancelable: true, composed: true, view, detail, button,
@@ -242,7 +242,7 @@ export class ZenModsPageChild extends JSWindowActorChild {
     if (typeof element.select === "function") {
       element.select();
     } else if (element.isContentEditable) {
-      element.ownerGlobal.getSelection().selectAllChildren(element);
+      element.ownerDocument.defaultView.getSelection().selectAllChildren(element);
     } else {
       throw new Error("clear works on text fields and editable elements only");
     }
