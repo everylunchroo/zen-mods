@@ -3,7 +3,13 @@
  *
  * snapshot gives every interactive element a short ref ("e7"). click and type accept that ref,
  * a CSS selector, or viewport coordinates. upload fills a file input.
+ *
+ * Input is trusted and does not need Zen to be the foreground window: keys go through a text
+ * input processor bound to this page, and mouse events are dispatched from this privileged actor,
+ * which makes them trusted. Canvas editors such as Google Docs accept both.
  */
+
+import { buttonsMask, clampRepeat, textToKeys } from "resource://zenmods/Keys.sys.mjs";
 
 const INTERACTIVE = [
   "a[href]", "button", "input:not([type=hidden])", "select", "textarea", "summary", "[contenteditable=true]",
@@ -20,6 +26,7 @@ const KEY_CODES = {
   ArrowRight: 39, ArrowDown: 40, Home: 36, End: 35, PageUp: 33, PageDown: 34,
 };
 const MODIFIER_KEYS = { ctrl: "Control", shift: "Shift", alt: "Alt", meta: "Meta" };
+const FOCUSABLE = "input, textarea, select, button, a[href], iframe, [tabindex], [contenteditable=''], [contenteditable=true]";
 
 function clip(text, limit) {
   const clean = String(text ?? "").replace(/\s+/g, " ").trim();
@@ -152,13 +159,57 @@ export class ZenModsPageChild extends JSWindowActorChild {
     return null;
   }
 
-  #mouse(type, x, y, button, clickCount) {
-    const utils = this.#win.windowUtils;
-    if (typeof utils.synthesizeMouseEvent === "function") {
-      utils.synthesizeMouseEvent(type, x, y, { button, clickCount });
-    } else {
-      utils.sendMouseEvent(type, x, y, button, clickCount, 0);
+  /** Deepest element under a viewport point, looking inside same-origin frames. */
+  #hitTest(x, y) {
+    let point = [x, y];
+    let target = this.document.elementFromPoint(x, y);
+    while (target?.contentDocument) {
+      const rect = target.getBoundingClientRect();
+      const inner = [point[0] - rect.x - target.clientLeft, point[1] - rect.y - target.clientTop];
+      const next = target.contentDocument.elementFromPoint(inner[0], inner[1]);
+      if (!next) {
+        break;
+      }
+      point = inner;
+      target = next;
     }
+    return { target, point };
+  }
+
+  /**
+   * The pointer and mouse events of a real click, dispatched at a point. Events made by this
+   * privileged actor are trusted, and need neither a foreground window nor a painted page.
+   */
+  #mouseClick(x, y, button, double) {
+    const { target, point } = this.#hitTest(x, y);
+    if (!target) {
+      throw new Error(`nothing at ${x}, ${y}`);
+    }
+    const view = target.ownerGlobal;
+    const fire = (kind, type, detail, held) =>
+      target.dispatchEvent(new view[kind](type, {
+        bubbles: true, cancelable: true, composed: true, view, detail, button,
+        buttons: held ? buttonsMask(button) : 0, clientX: point[0], clientY: point[1],
+        pointerId: 1, pointerType: "mouse", isPrimary: true,
+      }));
+    fire("PointerEvent", "pointermove", 0, false);
+    fire("MouseEvent", "mousemove", 0, false);
+    for (let count = 1; count <= (double ? 2 : 1); count++) {
+      fire("PointerEvent", "pointerdown", 0, true);
+      if (fire("MouseEvent", "mousedown", count, true)) {
+        target.closest(FOCUSABLE)?.focus();
+      }
+      fire("PointerEvent", "pointerup", 0, false);
+      fire("MouseEvent", "mouseup", count, false);
+      fire(button === 0 ? "PointerEvent" : "MouseEvent", button === 0 ? "click" : "auxclick", count, false);
+    }
+    if (double && button === 0) {
+      fire("MouseEvent", "dblclick", 2, false);
+    }
+    if (button === 2) {
+      fire("MouseEvent", "contextmenu", 1, false);
+    }
+    return target;
   }
 
   #click({ ref, selector, x, y, button = 0, double = false }) {
@@ -171,15 +222,10 @@ export class ZenModsPageChild extends JSWindowActorChild {
     } else if (!Number.isFinite(point[0]) || !Number.isFinite(point[1])) {
       throw new Error("give ref, selector, or x and y");
     }
-    const clicks = double ? 2 : 1;
     let method = "mouse";
+    let target = null;
     try {
-      // Real mouse events need a painted page; a hidden or minimized tab gets a DOM click instead.
-      if (element && this.document.visibilityState !== "visible") {
-        throw new Error("page is not visible");
-      }
-      this.#mouse("mousedown", point[0], point[1], button, clicks);
-      this.#mouse("mouseup", point[0], point[1], button, clicks);
+      target = this.#mouseClick(point[0], point[1], Number(button) || 0, double);
     } catch (error) {
       if (!element) {
         throw error;
@@ -187,7 +233,19 @@ export class ZenModsPageChild extends JSWindowActorChild {
       element.click();
       method = "element.click";
     }
-    return { clicked: element ? clip(element.innerText || element.localName, MAX_NAME) : point, method };
+    const hit = element ?? target;
+    return { clicked: hit ? clip(hit.innerText || hit.localName, MAX_NAME) : point, method };
+  }
+
+  /** Selects the content an element holds, so typing replaces it. Never the whole document. */
+  #selectContents(element) {
+    if (typeof element.select === "function") {
+      element.select();
+    } else if (element.isContentEditable) {
+      element.ownerGlobal.getSelection().selectAllChildren(element);
+    } else {
+      throw new Error("clear works on text fields and editable elements only");
+    }
   }
 
   #type({ ref, selector, text, clear = false, submit = false }) {
@@ -195,20 +253,31 @@ export class ZenModsPageChild extends JSWindowActorChild {
     if (!element) {
       throw new Error("nothing to type into; give ref or selector");
     }
+    const value = String(text ?? "");
     element.focus();
-    if (clear && typeof element.select === "function") {
-      element.select();
-    } else if (clear) {
-      this.document.execCommand("selectAll", false, null);
+    if (clear) {
+      this.#selectContents(element);
     }
-    if (!this.document.execCommand("insertText", false, String(text ?? ""))) {
-      element.value = (clear ? "" : element.value ?? "") + String(text ?? "");
-      element.dispatchEvent(new this.#win.InputEvent("input", { bubbles: true }));
+    const field = element.localName === "input" || element.localName === "textarea";
+    const before = field ? element.value : null;
+    let method = "native";
+    try {
+      this.#keys(textToKeys(value), []);
+    } catch {
+      method = "dom";
+    }
+    // A field that ignored the keys gets the text the old way.
+    if (method === "dom" || (field && value && element.value === before)) {
+      method = "dom";
+      if (!this.document.execCommand("insertText", false, value)) {
+        element.value = (clear ? "" : element.value ?? "") + value;
+        element.dispatchEvent(new this.#win.InputEvent("input", { bubbles: true }));
+      }
     }
     if (submit) {
       this.#press({ key: "Enter" });
     }
-    return { typed: String(text ?? "").length, into: element.localName };
+    return { typed: value.length, into: element.localName, method };
   }
 
   #keyInit(key, held) {
@@ -225,16 +294,21 @@ export class ZenModsPageChild extends JSWindowActorChild {
     };
   }
 
-  /** Trusted key events through the input system. Only works while the page has keyboard focus. */
-  #pressNative(key, held) {
+  /**
+   * Trusted key events through the input system, to the element focused in this page. They
+   * arrive whether or not Zen is the foreground window, and they type text like real keys.
+   */
+  #keys(keys, held) {
     const processor = Cc["@mozilla.org/text-input-processor;1"].createInstance(Ci.nsITextInputProcessor);
     if (!processor.beginInputTransactionForTests(this.#win)) {
       throw new Error("the page is busy with another input transaction");
     }
     const event = name => new this.#win.KeyboardEvent("", this.#keyInit(name, []));
     held.forEach(name => processor.keydown(event(name)));
-    processor.keydown(event(key));
-    processor.keyup(event(key));
+    for (const key of keys) {
+      processor.keydown(event(key));
+      processor.keyup(event(key));
+    }
     [...held].reverse().forEach(name => processor.keyup(event(name)));
   }
 
@@ -249,22 +323,22 @@ export class ZenModsPageChild extends JSWindowActorChild {
     }
   }
 
-  #press({ key, modifiers = [] }) {
+  #press({ key, modifiers = [], repeat }) {
     if (!key) {
       throw new Error("key is required, for example Enter, Escape, ArrowDown or a");
     }
     const held = modifiers.map(name => MODIFIER_KEYS[String(name).toLowerCase()]).filter(Boolean);
+    const count = clampRepeat(repeat);
     const pressed = [...held, key].join("+");
-    if (this.document.hasFocus()) {
-      try {
-        this.#pressNative(key, held);
-        return { pressed, method: "native" };
-      } catch {
-        // Fall through to script-level events.
+    try {
+      this.#keys(Array(count).fill(key), held);
+      return { pressed, repeat: count, method: "native" };
+    } catch {
+      for (let i = 0; i < count; i++) {
+        this.#pressSynthetic(key, held);
       }
+      return { pressed, repeat: count, method: "dom-event" };
     }
-    this.#pressSynthetic(key, held);
-    return { pressed, method: "dom-event" };
   }
 
   #scroll({ ref, selector, dx = 0, dy = 0, to }) {

@@ -134,7 +134,7 @@ fn page_tools() -> Vec<Tool> {
             "button": { "type": "integer", "description": "0 left, 1 middle, 2 right." },
             "double": { "type": "boolean" },
         }), &[]),
-        tool("type_text", "page.type", "Type text into an element, or into the focused element.", json!({
+        tool("type_text", "page.type", "Type text into an element, or into the focused element, as trusted key presses. Newlines press Enter. Works when Zen is in the background and in canvas editors such as Google Docs.", json!({
             "tab": { "type": "integer", "description": TAB },
             "ref": { "type": "string", "description": REF },
             "selector": { "type": "string", "description": SELECTOR },
@@ -142,10 +142,11 @@ fn page_tools() -> Vec<Tool> {
             "clear": { "type": "boolean", "description": "Replace the current value." },
             "submit": { "type": "boolean", "description": "Press Enter afterwards." },
         }), &["text"]),
-        tool("press_key", "page.press", "Press a key in the page, for example Enter, Escape, ArrowDown or a.", json!({
+        tool("press_key", "page.press", "Press a key in the focused element of a page, for example Enter, Escape, ArrowDown or a. Trusted input: works when Zen is in the background and in canvas editors such as Google Docs.", json!({
             "tab": { "type": "integer", "description": TAB },
             "key": { "type": "string" },
             "modifiers": { "type": "array", "items": { "type": "string", "enum": ["ctrl", "shift", "alt", "meta"] } },
+            "repeat": { "type": "integer", "description": "Press it this many times, 1 to 200. Default 1." },
         }), &["key"]),
         tool("scroll", "page.scroll", "Scroll the page by pixels, to top or bottom, or to an element.", json!({
             "tab": { "type": "integer", "description": TAB },
