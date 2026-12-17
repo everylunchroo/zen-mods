@@ -24,38 +24,49 @@ function enabled(win) {
   );
 }
 
-/** Tab-strip items that are on screen, with their current top edge. */
+function isHorizontal(win) {
+  return !win.gBrowser?.tabContainer?.verticalMode;
+}
+
+/** Tab-strip items that are on screen, with their current leading edge. */
 function measure(win) {
-  const tops = new Map();
-  const viewport = win.innerHeight;
+  const horizontal = isHorizontal(win);
+  const edges = new Map();
+  const limit = horizontal ? win.innerWidth : win.innerHeight;
   for (const item of win.document.querySelectorAll(TAB_ITEMS)) {
-    if (tops.size >= MAX_ANIMATED_ITEMS) {
+    if (edges.size >= MAX_ANIMATED_ITEMS) {
       break;
     }
     const rect = item.getBoundingClientRect();
-    if (rect.height > 0 && rect.bottom > 0 && rect.top < viewport) {
-      tops.set(item, rect.top);
+    const size = horizontal ? rect.width : rect.height;
+    const start = horizontal ? rect.left : rect.top;
+    const end = horizontal ? rect.right : rect.bottom;
+    if (size > 0 && end > 0 && start < limit) {
+      edges.set(item, start);
     }
   }
-  return tops;
+  return { horizontal, edges };
 }
 
-function glide(item, fromY) {
-  item.animate([{ transform: `translateY(${fromY}px)` }, { transform: "none" }], {
+function glide(item, delta, horizontal) {
+  const transform = horizontal ? `translateX(${delta}px)` : `translateY(${delta}px)`;
+  item.animate([{ transform }, { transform: "none" }], {
     duration: DURATION_MS,
     easing: EASING,
   });
 }
 
 /** Plays every item from its old position to its new one. */
-function playShift(win, before) {
-  for (const [item, oldTop] of before) {
+function playShift(win, snapshot) {
+  const { horizontal, edges } = snapshot;
+  for (const [item, oldStart] of edges) {
     if (!item.isConnected) {
       continue;
     }
-    const shift = oldTop - item.getBoundingClientRect().top;
+    const rect = item.getBoundingClientRect();
+    const shift = oldStart - (horizontal ? rect.left : rect.top);
     if (Math.abs(shift) >= MIN_SHIFT_PX) {
-      glide(item, shift);
+      glide(item, shift, horizontal);
     }
   }
 }
@@ -65,24 +76,27 @@ function onTabClose(win, tab) {
     return;
   }
   const before = measure(win);
-  before.delete(tab);
+  before.edges.delete(tab);
   win.requestAnimationFrame(() => playShift(win, before));
 }
 
-/** TabOpen fires after insertion, so the old positions are inferred from the new tab's height. */
+/** TabOpen fires after insertion, so the old positions are inferred from the new tab's size. */
 function onTabOpen(win, tab) {
   if (!enabled(win) || tab.hasAttribute("zen-essential")) {
     return;
   }
+  const horizontal = isHorizontal(win);
   win.requestAnimationFrame(() => {
-    const height = tab.getBoundingClientRect().height;
-    if (height < MIN_SHIFT_PX) {
+    const rect = tab.getBoundingClientRect();
+    const size = horizontal ? rect.width : rect.height;
+    if (size < MIN_SHIFT_PX) {
       return;
     }
     let sibling = tab.nextElementSibling;
     for (let count = 0; sibling && count < MAX_ANIMATED_ITEMS; count++, sibling = sibling.nextElementSibling) {
-      if (sibling.getBoundingClientRect().height > 0) {
-        glide(sibling, -height);
+      const sRect = sibling.getBoundingClientRect();
+      if ((horizontal ? sRect.width : sRect.height) > 0) {
+        glide(sibling, -size, horizontal);
       }
     }
   });
@@ -136,7 +150,7 @@ function watchSidebar(win) {
   const observer = new win.ResizeObserver(() => {
     const expanded = root.hasAttribute(ATTR_SIDEBAR_EXPANDED);
     const current = measureSidebar(win);
-    if (previous && current && expanded !== wasExpanded && enabled(win)) {
+    if (previous && current && expanded !== wasExpanded && enabled(win) && !root.hasAttribute("zenmods-chrome")) {
       playSidebar(win, previous, current);
     }
     previous = current;

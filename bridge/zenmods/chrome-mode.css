@@ -1,0 +1,1241 @@
+/*
+ * Google Chrome layout, visuals, and Material You / Chrome Refresh theme for Zen Browser.
+ * Scoped under :root[zenmods-chrome="true"] so turning off zenmods.chrome.enabled restores Zen cleanly.
+ */
+
+:root[zenmods-chrome="true"] {
+  /* Authentic Chrome Refresh (Material You) Dark & Light palette */
+  --zmc-frame-bg: light-dark(#d3e3fd, #202124);
+  --zmc-frame-inactive-bg: light-dark(#e7f0ff, #2a2b2e);
+  --zmc-toolbar-bg: light-dark(#ffffff, #35363a);
+  --zmc-omnibox-bg: light-dark(#edf2fa, #202124);
+  --zmc-omnibox-hover-bg: light-dark(#e3ebf7, #28292d);
+  --zmc-omnibox-focus-bg: light-dark(#ffffff, #202124);
+  --zmc-omnibox-ring: light-dark(#0b57d0, #8ab4f8);
+  --zmc-tab-hover-bg: light-dark(rgb(11 87 208 / 0.1), rgb(255 255 255 / 0.09));
+  --zmc-tab-sep: light-dark(rgb(0 0 0 / 0.16), rgb(255 255 255 / 0.18));
+  --zmc-text: light-dark(#1f1f1f, #e8eaed);
+  --zmc-text-muted: light-dark(#444746, #9aa0a6);
+  --zmc-btn-hover: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.1));
+  --zmc-btn-active: light-dark(rgb(0 0 0 / 0.14), rgb(255 255 255 / 0.16));
+  --zmc-border: light-dark(#dadce0, #4a4c50);
+  --zmc-popup-bg: light-dark(#ffffff, #292a2d);
+  --zmc-popup-shadow: 0 8px 28px rgb(0 0 0 / 0.38), 0 0 0 1px light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.08));
+  --zmc-tab-strip-h: 40px;
+  --zmc-tab-h: 34px;
+  --zmc-tab-radius: 10px;
+  --zmc-navbar-h: 44px;
+  --zmc-bookmarks-h: 32px;
+
+  /* Override Zen outer framing & Transparent Zen gaps for edge-to-edge Chrome look */
+  --zen-element-separation: 0px !important;
+  --zen-border-radius: 0px !important;
+  --zen-webview-border-radius: 0px !important;
+  --zen-toolbar-height: var(--zmc-navbar-h) !important;
+  --toolbar-bgcolor: var(--zmc-toolbar-bg) !important;
+  --toolbar-color: var(--zmc-text) !important;
+  --lwt-text-color: var(--zmc-text) !important;
+  --toolbox-textcolor: var(--zmc-text) !important;
+  --toolbarbutton-hover-background: var(--zmc-btn-hover) !important;
+  --toolbarbutton-active-background: var(--zmc-btn-active) !important;
+  --arrowpanel-background: var(--zmc-popup-bg) !important;
+  --arrowpanel-color: var(--zmc-text) !important;
+  --arrowpanel-border-color: var(--zmc-border) !important;
+  --arrowpanel-border-radius: 12px !important;
+}
+
+:root[zenmods-chrome="true"][inactive] {
+  --zmc-frame-bg: var(--zmc-frame-inactive-bg);
+}
+
+/* ==========================================================================
+   1. Top-Level Window Stack: Tab Strip on Top, Toolbar + Bookmarks + Web Below
+   ========================================================================== */
+
+:root[zenmods-chrome="true"] #zen-browser-background {
+  background: var(--zmc-frame-bg) !important;
+  background-image: none !important;
+  opacity: 1 !important;
+}
+
+:root[zenmods-chrome="true"] #zen-browser-background .zen-browser-grain {
+  display: none !important;
+}
+
+:root[zenmods-chrome="true"] #browser {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  background: var(--zmc-frame-bg) !important;
+  gap: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* Neutralize Zen sidebar splitter & vertical-only chrome */
+:root[zenmods-chrome="true"] #zen-sidebar-splitter,
+:root[zenmods-chrome="true"] #zen-sidebar-top-buttons,
+:root[zenmods-chrome="true"] #zen-sidebar-foot-buttons,
+:root[zenmods-chrome="true"] #zen-toolbar-background,
+:root[zenmods-chrome="true"] .zen-current-workspace-indicator,
+:root[zenmods-chrome="true"] .zen-workspace-pinned-tabs-section,
+:root[zenmods-chrome="true"] .zen-workspace-empty-space,
+:root[zenmods-chrome="true"] zen-workspace-collapsible-pins,
+:root[zenmods-chrome="true"] .zen-workspace-scroll-to-tab {
+  display: none !important;
+}
+
+/* ==========================================================================
+   2. Chrome Top Tab Strip (#navigator-toolbox)
+   ========================================================================== */
+
+:root[zenmods-chrome="true"] #navigator-toolbox {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-end !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  height: var(--zmc-tab-strip-h) !important;
+  min-height: var(--zmc-tab-strip-h) !important;
+  max-height: var(--zmc-tab-strip-h) !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: var(--zmc-frame-bg) !important;
+  border: none !important;
+  box-shadow: none !important;
+  -moz-window-dragging: drag !important;
+  z-index: 3 !important;
+  order: 0 !important;
+  flex: 0 0 auto !important;
+  overflow: visible !important;
+}
+
+:root[zenmods-chrome="true"][inDOMFullscreen="true"] #navigator-toolbox {
+  display: none !important;
+}
+
+/* Chrome Tab Search button (far left of tab strip) */
+:root[zenmods-chrome="true"] #zenmods-tab-search-btn {
+  -moz-window-dragging: no-drag !important;
+  appearance: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  align-self: center !important;
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
+  margin: 0 6px 0 8px !important;
+  padding: 0 !important;
+  border-radius: 8px !important;
+  background: light-dark(rgb(11 87 208 / 0.12), rgb(255 255 255 / 0.08)) !important;
+  color: var(--zmc-text) !important;
+  fill: currentColor !important;
+  -moz-context-properties: fill !important;
+  list-style-image: url("chrome://global/skin/icons/arrow-down.svg") !important;
+  flex: 0 0 auto !important;
+  transition: background-color 120ms ease !important;
+}
+
+:root[zenmods-chrome="true"] #zenmods-tab-search-btn:hover,
+:root[zenmods-chrome="true"] #zenmods-tab-search-btn[open="true"] {
+  background: light-dark(rgb(11 87 208 / 0.2), rgb(255 255 255 / 0.16)) !important;
+}
+
+:root[zenmods-chrome="true"] #zenmods-tab-search-btn .toolbarbutton-icon {
+  width: 12px !important;
+  height: 12px !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+:root[zenmods-chrome="true"] #zenmods-tab-search-btn .toolbarbutton-text {
+  display: none !important;
+}
+
+/* Horizontal containers inside #navigator-toolbox */
+:root[zenmods-chrome="true"] #titlebar {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-end !important;
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  width: auto !important;
+  height: var(--zmc-tab-strip-h) !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  -moz-window-dragging: drag !important;
+}
+
+:root[zenmods-chrome="true"] #titlebar::before,
+:root[zenmods-chrome="true"] #titlebar::after {
+  display: none !important;
+}
+
+:root[zenmods-chrome="true"] #TabsToolbar {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-end !important;
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  width: auto !important;
+  height: var(--zmc-tab-strip-h) !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  opacity: 1 !important;
+  background: transparent !important;
+  overflow: visible !important;
+  -moz-window-dragging: drag !important;
+}
+
+:root[zenmods-chrome="true"] #TabsToolbar > .toolbar-items,
+:root[zenmods-chrome="true"] #TabsToolbar-customization-target,
+:root[zenmods-chrome="true"] #tabbrowser-tabs {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-end !important;
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  width: auto !important;
+  height: var(--zmc-tab-strip-h) !important;
+  min-height: var(--zmc-tab-strip-h) !important;
+  max-height: var(--zmc-tab-strip-h) !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  gap: 0 !important;
+  overflow: visible !important;
+  -moz-window-dragging: drag !important;
+}
+
+:root[zenmods-chrome="true"] #TabsToolbar-customization-target::after {
+  display: none !important;
+}
+
+/* Essentials -> Compact Chrome Pinned Tabs on the left of the tab strip */
+:root[zenmods-chrome="true"] #zen-essentials {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-end !important;
+  flex: 0 0 auto !important;
+  height: var(--zmc-tab-strip-h) !important;
+  width: max-content !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  padding: 0 !important;
+  margin: 0 4px 0 0 !important;
+  position: static !important;
+}
+
+:root[zenmods-chrome="true"] .zen-essentials-container {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-end !important;
+  flex-wrap: nowrap !important;
+  flex: 0 0 auto !important;
+  gap: 2px !important;
+  padding: 0 4px 0 0 !important;
+  margin: 0 !important;
+  width: max-content !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: var(--zmc-tab-strip-h) !important;
+  position: relative !important;
+}
+
+:root[zenmods-chrome="true"] .zen-essentials-container:not(:empty)::after {
+  content: "" !important;
+  align-self: center !important;
+  width: 1px !important;
+  height: 18px !important;
+  margin-inline-start: 4px !important;
+  background: var(--zmc-tab-sep) !important;
+}
+
+:root[zenmods-chrome="true"] .tabbrowser-tab[zen-essential] {
+  -moz-window-dragging: no-drag !important;
+  width: 38px !important;
+  min-width: 38px !important;
+  max-width: 38px !important;
+  height: var(--zmc-tab-h) !important;
+  min-height: var(--zmc-tab-h) !important;
+  max-height: var(--zmc-tab-h) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  flex: 0 0 38px !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+
+:root[zenmods-chrome="true"] .tabbrowser-tab[zen-essential] .tab-icon-image {
+  filter: none !important;
+  opacity: 1 !important;
+}
+
+:root[zenmods-chrome="true"] .tabbrowser-tab[zen-essential] .tab-stack,
+:root[zenmods-chrome="true"] .tabbrowser-tab[zen-essential] .tab-content {
+  width: 38px !important;
+  height: var(--zmc-tab-h) !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+
+:root[zenmods-chrome="true"] .tabbrowser-tab[zen-essential] .tab-background {
+  margin: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  border-radius: var(--zmc-tab-radius) var(--zmc-tab-radius) 0 0 !important;
+}
+
+/* Normal tabs horizontal strip */
+:root[zenmods-chrome="true"] #zen-tabs-wrapper {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-end !important;
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  width: auto !important;
+  height: var(--zmc-tab-strip-h) !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+}
+
+:root[zenmods-chrome="true"] #tabbrowser-arrowscrollbox {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-end !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  width: 100% !important;
+  height: var(--zmc-tab-strip-h) !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+}
+
+:root[zenmods-chrome="true"] #tabbrowser-arrowscrollbox::part(scrollbutton-up),
+:root[zenmods-chrome="true"] #tabbrowser-arrowscrollbox::part(scrollbutton-down),
+:root[zenmods-chrome="true"] #tabbrowser-arrowscrollbox::part(overflow-start-indicator),
+:root[zenmods-chrome="true"] #tabbrowser-arrowscrollbox::part(overflow-end-indicator),
+:root[zenmods-chrome="true"] .workspace-arrowscrollbox::part(overflow-start-indicator),
+:root[zenmods-chrome="true"] .workspace-arrowscrollbox::part(overflow-end-indicator) {
+  display: none !important;
+}
+
+:root[zenmods-chrome="true"] #tabbrowser-arrowscrollbox::part(scrollbox),
+:root[zenmods-chrome="true"] #tabbrowser-arrowscrollbox::part(items-wrapper) {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-end !important;
+  flex-wrap: nowrap !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  width: 100% !important;
+  overflow: hidden !important;
+  height: var(--zmc-tab-strip-h) !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+:root[zenmods-chrome="true"] .workspace-arrowscrollbox::part(scrollbox),
+:root[zenmods-chrome="true"] .workspace-arrowscrollbox::part(items-wrapper) {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-end !important;
+  flex-wrap: nowrap !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  width: 100% !important;
+  overflow-y: hidden !important;
+  overflow-x: auto !important;
+  scrollbar-width: none !important;
+  height: var(--zmc-tab-strip-h) !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+:root[zenmods-chrome="true"] zen-workspace {
+  display: none !important;
+}
+
+:root[zenmods-chrome="true"] zen-workspace[active="true"] {
+  position: relative !important;
+  inset: auto !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-end !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  width: 100% !important;
+  height: var(--zmc-tab-strip-h) !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+}
+
+:root[zenmods-chrome="true"] zen-workspace[active="true"] > .workspace-arrowscrollbox {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-end !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  width: 100% !important;
+  height: var(--zmc-tab-strip-h) !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+}
+
+:root[zenmods-chrome="true"] .zen-workspace-normal-tabs-section {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-end !important;
+  flex-wrap: nowrap !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  width: 100% !important;
+  height: var(--zmc-tab-strip-h) !important;
+  padding: 0 8px 0 8px !important;
+  margin: 0 !important;
+  gap: 0 !important;
+  overflow: visible !important;
+}
+
+/* ==========================================================================
+   3. Authentic Google Chrome Tab Styling (Curved Active Tab + Dividers)
+   ========================================================================== */
+
+:root[zenmods-chrome="true"] .zen-workspace-normal-tabs-section .tabbrowser-tab:not([zen-empty-tab]) {
+  -moz-window-dragging: no-drag !important;
+  display: flex !important;
+  flex: 1 1 220px !important;
+  min-width: 56px !important;
+  max-width: 240px !important;
+  width: auto !important;
+  height: var(--zmc-tab-h) !important;
+  min-height: var(--zmc-tab-h) !important;
+  max-height: var(--zmc-tab-h) !important;
+  margin: 0 !important;
+  margin-inline-start: 0 !important;
+  padding: 0 !important;
+  position: relative !important;
+  overflow: visible !important;
+  scale: 1 !important;
+  rotate: 0deg !important;
+}
+
+:root[zenmods-chrome="true"] .tabbrowser-tab:not([zen-empty-tab]) > .tab-stack {
+  width: 100% !important;
+  height: var(--zmc-tab-h) !important;
+  min-height: var(--zmc-tab-h) !important;
+  position: relative !important;
+  overflow: visible !important;
+}
+
+:root[zenmods-chrome="true"] .tabbrowser-tab:not([zen-empty-tab]) .tab-background {
+  margin: 0 !important;
+  padding: 0 !important;
+  height: var(--zmc-tab-h) !important;
+  min-height: var(--zmc-tab-h) !important;
+  border-radius: var(--zmc-tab-radius) var(--zmc-tab-radius) 0 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  position: relative !important;
+  transition: background-color 110ms ease !important;
+}
+
+/* Inactive tab vertical divider (Chrome hairline between inactive tabs) */
+:root[zenmods-chrome="true"] .zen-workspace-normal-tabs-section .tabbrowser-tab:not([zen-empty-tab], [selected], :hover)::after {
+  content: "" !important;
+  position: absolute !important;
+  right: 0 !important;
+  top: 8px !important;
+  height: 18px !important;
+  width: 1px !important;
+  background: var(--zmc-tab-sep) !important;
+  pointer-events: none !important;
+}
+
+/* Hide divider right before the selected or hovered tab */
+:root[zenmods-chrome="true"] .zen-workspace-normal-tabs-section .tabbrowser-tab:has(+ .tabbrowser-tab:is([selected], :hover))::after,
+:root[zenmods-chrome="true"] .zen-workspace-normal-tabs-section .tabbrowser-tab:last-of-type::after {
+  opacity: 0 !important;
+}
+
+/* Inactive tab hover pill (Chrome Refresh) */
+:root[zenmods-chrome="true"] .tabbrowser-tab:not([selected], [zen-empty-tab]):hover .tab-background {
+  background: var(--zmc-tab-hover-bg) !important;
+  border-radius: 8px !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  margin: 3px 4px !important;
+}
+
+/* Active tab: seamless Chrome bridge into #nav-bar with curved inverted bottom fillets! */
+:root[zenmods-chrome="true"] .tabbrowser-tab[selected] {
+  z-index: 4 !important;
+}
+
+:root[zenmods-chrome="true"] .tabbrowser-tab[selected] .tab-background {
+  background: var(--zmc-toolbar-bg) !important;
+  border-radius: var(--zmc-tab-radius) var(--zmc-tab-radius) 0 0 !important;
+  height: var(--zmc-tab-h) !important;
+  min-height: var(--zmc-tab-h) !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+  position: relative !important;
+}
+
+:root[zenmods-chrome="true"] .tabbrowser-tab[selected] .tab-background::before,
+:root[zenmods-chrome="true"] .tabbrowser-tab[selected] .tab-background::after {
+  content: "" !important;
+  position: absolute !important;
+  bottom: 0 !important;
+  width: var(--zmc-tab-radius) !important;
+  height: var(--zmc-tab-radius) !important;
+  pointer-events: none !important;
+  display: block !important;
+}
+
+:root[zenmods-chrome="true"] .tabbrowser-tab[selected] .tab-background::before {
+  left: calc(-1 * var(--zmc-tab-radius)) !important;
+  background: radial-gradient(
+    circle at 0 0,
+    transparent calc(var(--zmc-tab-radius) - 0.5px),
+    var(--zmc-toolbar-bg) var(--zmc-tab-radius)
+  ) !important;
+}
+
+:root[zenmods-chrome="true"] .tabbrowser-tab[selected] .tab-background::after {
+  right: calc(-1 * var(--zmc-tab-radius)) !important;
+  background: radial-gradient(
+    circle at 100% 0,
+    transparent calc(var(--zmc-tab-radius) - 0.5px),
+    var(--zmc-toolbar-bg) var(--zmc-tab-radius)
+  ) !important;
+}
+
+/* Tab inner content: favicon + title + close X */
+:root[zenmods-chrome="true"] .zen-workspace-normal-tabs-section .tab-content {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 0 8px 0 11px !important;
+  margin: 0 !important;
+  width: 100% !important;
+  height: var(--zmc-tab-h) !important;
+  min-width: 0 !important;
+  position: relative !important;
+}
+
+:root[zenmods-chrome="true"] .tab-icon-stack {
+  flex: 0 0 16px !important;
+  width: 16px !important;
+  height: 16px !important;
+  margin: 0 !important;
+  position: static !important;
+}
+
+:root[zenmods-chrome="true"] .tab-icon-image {
+  width: 16px !important;
+  height: 16px !important;
+}
+
+/* Use Google Chrome logo as default favicon for tabs with no favicon (Settings, New Tab, about:) */
+:root[zenmods-chrome="true"] .tab-icon-image:not([src]),
+:root[zenmods-chrome="true"] .tab-icon-image[src^="chrome://branding/"] {
+  content: url("resource://zenmods/assets/chrome-logo-70.png") !important;
+}
+
+:root[zenmods-chrome="true"] .zen-workspace-normal-tabs-section .tab-label-container {
+  display: flex !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  margin: 0 !important;
+  mask-image: linear-gradient(to left, transparent, black 16px) !important;
+}
+
+:root[zenmods-chrome="true"] .tab-label {
+  font-size: 12px !important;
+  font-weight: 450 !important;
+  color: var(--zmc-text) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: clip !important;
+}
+
+/* Keep unloaded tabs crisp & colorful like Chrome instead of Better Unloaded Tabs greyscale */
+:root[zenmods-chrome="true"] .tabbrowser-tab[pending] {
+  filter: none !important;
+  opacity: 0.9 !important;
+}
+
+:root[zenmods-chrome="true"] .tabbrowser-tab[pending]:is([selected], :hover) {
+  opacity: 1 !important;
+}
+
+:root[zenmods-chrome="true"] .tabbrowser-tab:not([selected]) .tab-label {
+  color: light-dark(#3c4043, #c4c7c5) !important;
+}
+
+:root[zenmods-chrome="true"] .tabbrowser-tab:not([selected]):hover .tab-label {
+  color: var(--zmc-text) !important;
+}
+
+:root[zenmods-chrome="true"] .zen-workspace-normal-tabs-section .tab-close-button {
+  visibility: visible !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 18px !important;
+  width: 18px !important;
+  min-width: 18px !important;
+  height: 18px !important;
+  min-height: 18px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 50% !important;
+  opacity: 0 !important;
+  color: var(--zmc-text-muted) !important;
+  background-color: transparent !important;
+  background-image: url("chrome://browser/skin/zen-icons/close.svg") !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  background-size: 10px 10px !important;
+  -moz-context-properties: fill !important;
+  fill: var(--zmc-text) !important;
+  transition: opacity 100ms ease, background-color 100ms ease !important;
+}
+
+:root[zenmods-chrome="true"] .zen-workspace-normal-tabs-section .tabbrowser-tab:is([selected], :hover) .tab-close-button {
+  opacity: 0.8 !important;
+}
+
+:root[zenmods-chrome="true"] .zen-workspace-normal-tabs-section .tab-close-button:hover {
+  opacity: 1 !important;
+  background-color: var(--zmc-btn-hover) !important;
+  color: var(--zmc-text) !important;
+}
+
+/* Horizontal Tab Groups styled as Chrome colored pills */
+:root[zenmods-chrome="true"] .zen-workspace-normal-tabs-section tab-group {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-end !important;
+  gap: 0 !important;
+  margin-inline: 2px !important;
+}
+
+:root[zenmods-chrome="true"] .zen-workspace-normal-tabs-section tab-group > .tab-group-label-container {
+  align-self: center !important;
+  margin: 0 4px !important;
+  padding: 2px 8px !important;
+  border-radius: 6px !important;
+  height: 22px !important;
+  min-height: 22px !important;
+}
+
+/* Chrome '+' New Tab button right after the last tab */
+:root[zenmods-chrome="true"] .zen-workspace-normal-tabs-section #tabbrowser-arrowscrollbox-periphery {
+  order: 999 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  height: var(--zmc-tab-h) !important;
+  margin: 0 4px !important;
+  padding: 0 !important;
+}
+
+:root[zenmods-chrome="true"] #tabs-newtab-button {
+  -moz-window-dragging: no-drag !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  max-width: 28px !important;
+  min-height: 28px !important;
+  padding: 0 !important;
+  margin: 0 2px !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  color: var(--zmc-text) !important;
+}
+
+:root[zenmods-chrome="true"] #tabs-newtab-button:hover {
+  background: var(--zmc-btn-hover) !important;
+}
+
+:root[zenmods-chrome="true"] #tabs-newtab-button .toolbarbutton-text {
+  display: none !important;
+}
+
+:root[zenmods-chrome="true"] #tabs-newtab-button .toolbarbutton-icon {
+  width: 14px !important;
+  height: 14px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* Draggable grab space between tabs and Windows caption buttons */
+:root[zenmods-chrome="true"] #zenmods-chrome-drag-spacer {
+  flex: 0 0 40px !important;
+  min-width: 40px !important;
+  height: var(--zmc-tab-strip-h) !important;
+  -moz-window-dragging: drag !important;
+}
+
+/* Windows Caption Buttons (-, [], X) at top-right of the Chrome tab strip */
+:root[zenmods-chrome="true"] #navigator-toolbox > .titlebar-buttonbox-container {
+  -moz-window-dragging: no-drag !important;
+  display: flex !important;
+  align-items: stretch !important;
+  align-self: stretch !important;
+  height: var(--zmc-tab-strip-h) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  flex: 0 0 auto !important;
+}
+
+:root[zenmods-chrome="true"] #navigator-toolbox > .titlebar-buttonbox-container .titlebar-button {
+  height: var(--zmc-tab-strip-h) !important;
+  width: 46px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  color: var(--zmc-text) !important;
+}
+
+:root[zenmods-chrome="true"] #navigator-toolbox > .titlebar-buttonbox-container .titlebar-button:hover {
+  background-color: var(--zmc-btn-hover) !important;
+}
+
+:root[zenmods-chrome="true"] #navigator-toolbox > .titlebar-buttonbox-container .titlebar-close:hover {
+  background-color: #e81123 !important;
+  color: #ffffff !important;
+}
+
+/* ==========================================================================
+   4. Chrome Navigation & Omnibox Toolbar (#nav-bar)
+   ========================================================================== */
+
+:root[zenmods-chrome="true"] #zen-appcontent-wrapper {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  width: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: var(--zmc-toolbar-bg) !important;
+  order: 1 !important;
+}
+
+:root[zenmods-chrome="true"] #zen-appcontent-navbar-wrapper,
+:root[zenmods-chrome="true"] #zen-appcontent-navbar-container {
+  width: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: var(--zmc-toolbar-bg) !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+
+:root[zenmods-chrome="true"] #nav-bar {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  width: 100% !important;
+  height: var(--zmc-navbar-h) !important;
+  min-height: var(--zmc-navbar-h) !important;
+  max-height: var(--zmc-navbar-h) !important;
+  padding: 0 8px !important;
+  margin: 0 !important;
+  background: var(--zmc-toolbar-bg) !important;
+  border: none !important;
+  box-shadow: none !important;
+  -moz-window-dragging: no-drag !important;
+}
+
+:root[zenmods-chrome="true"] #nav-bar-customization-target {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  flex: 1 1 auto !important;
+  height: var(--zmc-navbar-h) !important;
+  min-width: 0 !important;
+  gap: 2px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* Collapse Zen centering springs so Omnibox stretches full-width like Chrome */
+:root[zenmods-chrome="true"] #nav-bar toolbarspring {
+  display: none !important;
+}
+
+/* Uniform Chrome circular toolbar buttons — never override Firefox's native display:none on hidden buttons */
+:root[zenmods-chrome="true"] #nav-bar .toolbarbutton-1,
+:root[zenmods-chrome="true"] #nav-bar .unified-extensions-item-action-button {
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+  padding: 0 !important;
+  margin: 0 1px !important;
+  border-radius: 50% !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: var(--zmc-text) !important;
+}
+
+:root[zenmods-chrome="true"] #nav-bar .toolbarbutton-1 > .toolbarbutton-icon,
+:root[zenmods-chrome="true"] #nav-bar .toolbarbutton-1 > .toolbarbutton-badge-stack {
+  width: 32px !important;
+  height: 32px !important;
+  padding: 8px !important;
+  border-radius: 50% !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+:root[zenmods-chrome="true"] #nav-bar #stop-reload-button,
+:root[zenmods-chrome="true"] #nav-bar .unified-extensions-item,
+:root[zenmods-chrome="true"] #nav-bar #PanelUI-button {
+  height: 32px !important;
+  align-items: center !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* Keep native unified-extensions-button and per-item overflow dots hidden on navbar */
+:root[zenmods-chrome="true"] #unified-extensions-button,
+:root[zenmods-chrome="true"] #nav-bar .unified-extensions-item-menu-button {
+  display: none !important;
+}
+
+/* Hairline separator between pinned extension icons and Extensions puzzle icon (Chrome style) */
+:root[zenmods-chrome="true"] #zenmods-extensions-button {
+  position: relative !important;
+  margin-inline-start: 6px !important;
+}
+
+:root[zenmods-chrome="true"] #nav-bar-customization-target:has(.unified-extensions-item) #zenmods-extensions-button::before {
+  content: "" !important;
+  position: absolute !important;
+  left: -4px !important;
+  top: 7px !important;
+  width: 1px !important;
+  height: 18px !important;
+  background: var(--zmc-tab-sep) !important;
+  pointer-events: none !important;
+}
+
+/* Chrome Profile avatar button */
+:root[zenmods-chrome="true"] #fxa-toolbar-menu-button {
+  margin-inline: 2px !important;
+}
+
+:root[zenmods-chrome="true"] #fxa-avatar-image {
+  width: 22px !important;
+  height: 22px !important;
+  border-radius: 50% !important;
+}
+
+/* Chrome 3-vertical-dots menu icon */
+:root[zenmods-chrome="true"] #PanelUI-menu-button {
+  list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='context-fill'%3E%3Ccircle cx='8' cy='3.2' r='1.35'/%3E%3Ccircle cx='8' cy='8' r='1.35'/%3E%3Ccircle cx='8' cy='12.8' r='1.35'/%3E%3C/svg%3E") !important;
+  -moz-context-properties: fill !important;
+  fill: var(--zmc-text) !important;
+}
+
+/* ==========================================================================
+   5. Chrome Pill Omnibox (#urlbar) + Tune Icon (Left) + Bookmark Star (Right)
+   ========================================================================== */
+
+:root[zenmods-chrome="true"] #urlbar-container {
+  flex: 1 1 auto !important;
+  max-width: none !important;
+  min-width: 200px !important;
+  height: var(--zmc-navbar-h) !important;
+  padding: 0 8px !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+:root[zenmods-chrome="true"] #urlbar {
+  --urlbar-height: 32px !important;
+  --urlbar-min-height: 32px !important;
+  --urlbar-container-height: var(--zmc-navbar-h) !important;
+  width: 100% !important;
+  min-height: 32px !important;
+  font-size: 13.5px !important;
+}
+
+:root[zenmods-chrome="true"] #urlbar .urlbar-background {
+  background: var(--zmc-omnibox-bg) !important;
+  border: 1px solid transparent !important;
+  border-radius: 9999px !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  transition: background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease !important;
+}
+
+:root[zenmods-chrome="true"] #urlbar:hover:not([focused="true"]) .urlbar-background {
+  background: var(--zmc-omnibox-hover-bg) !important;
+}
+
+:root[zenmods-chrome="true"] #urlbar[focused="true"]:not([open]) .urlbar-background {
+  background: var(--zmc-omnibox-focus-bg) !important;
+  border-color: var(--zmc-omnibox-ring) !important;
+  box-shadow: 0 0 0 1px var(--zmc-omnibox-ring) !important;
+}
+
+/* Inline attached Chrome Omnibox dropdown (overrides Cleaned URL Bar & Transparent Zen blur/zoom) */
+:root[zenmods-chrome="true"] #urlbar[open] .urlbar-background,
+:root[zenmods-chrome="true"] #urlbar[breakout-extend="true"] .urlbar-background {
+  background: var(--zmc-popup-bg) !important;
+  border: 1px solid var(--zmc-border) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--zmc-popup-shadow) !important;
+  backdrop-filter: none !important;
+}
+
+:root[zenmods-chrome="true"] #browser:has(#urlbar[open]) #tabbrowser-tabpanels {
+  pointer-events: auto !important;
+  scale: 1 !important;
+  filter: none !important;
+}
+
+:root[zenmods-chrome="true"] .urlbarView-row {
+  border-radius: 8px !important;
+  margin-inline: 6px !important;
+}
+
+:root[zenmods-chrome="true"] .urlbarView-row[selected] {
+  background-color: light-dark(rgb(11 87 208 / 0.12), rgb(138 180 248 / 0.2)) !important;
+  color: var(--zmc-text) !important;
+}
+
+:root[zenmods-chrome="true"] .urlbar-input-container {
+  padding-inline: 4px !important;
+  gap: 2px !important;
+}
+
+/* Chrome Site-Info "Tune" button on the LEFT of the omnibox */
+:root[zenmods-chrome="true"] #identity-box {
+  order: -2 !important;
+  display: flex !important;
+  align-items: center !important;
+  margin-inline: 2px 4px !important;
+}
+
+:root[zenmods-chrome="true"] #zen-site-data-icon-button {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 26px !important;
+  height: 26px !important;
+  border-radius: 50% !important;
+  background: light-dark(#ffffff, #35363a) !important;
+  color: var(--zmc-text) !important;
+}
+
+:root[zenmods-chrome="true"] #zen-site-data-icon-button:hover {
+  background: var(--zmc-btn-hover) !important;
+}
+
+:root[zenmods-chrome="true"] #zen-site-data-icon-button > image {
+  list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='context-fill'%3E%3Cpath d='M2 4.5h6.2a2 2 0 0 0 3.6 0H14v1.4h-2.2a2 2 0 0 0-3.6 0H2V4.5Zm8 1.7a.85.85 0 1 1 0-1.7.85.85 0 0 1 0 1.7ZM2 10.1h2.2a2 2 0 0 1 3.6 0H14v1.4H7.8a2 2 0 0 1-3.6 0H2v-1.4Zm4 1.7a.85.85 0 1 1 0-1.7.85.85 0 0 1 0 1.7Z'/%3E%3C/svg%3E") !important;
+  -moz-context-properties: fill !important;
+  fill: var(--zmc-text) !important;
+  width: 14px !important;
+  height: 14px !important;
+}
+
+/* Page actions & working Bookmark Star on the RIGHT of the omnibox */
+:root[zenmods-chrome="true"] #page-action-buttons {
+  order: 2 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 2px !important;
+  margin-inline-end: 2px !important;
+}
+
+:root[zenmods-chrome="true"] #zen-copy-url-button {
+  order: 1 !important;
+  width: 26px !important;
+  height: 26px !important;
+  border-radius: 50% !important;
+}
+
+:root[zenmods-chrome="true"] #star-button-box {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 26px !important;
+  height: 26px !important;
+  border-radius: 50% !important;
+  cursor: pointer !important;
+}
+
+:root[zenmods-chrome="true"] #star-button-box:hover {
+  background: var(--zmc-btn-hover) !important;
+}
+
+:root[zenmods-chrome="true"] #star-button {
+  width: 15px !important;
+  height: 15px !important;
+  -moz-context-properties: fill, fill-opacity !important;
+  fill: var(--zmc-text-muted) !important;
+  list-style-image: url("chrome://browser/skin/bookmark-hollow.svg") !important;
+}
+
+:root[zenmods-chrome="true"] #star-button[starred] {
+  list-style-image: url("chrome://browser/skin/bookmark.svg") !important;
+  fill: var(--zmc-omnibox-ring) !important;
+}
+
+/* ==========================================================================
+   6. Chrome Bookmarks Bar (#PersonalToolbar) & Edge-to-Edge Content Viewport
+   ========================================================================== */
+
+:root[zenmods-chrome="true"] #PersonalToolbar:not([collapsed="true"]) {
+  display: flex !important;
+  align-items: center !important;
+  height: var(--zmc-bookmarks-h) !important;
+  min-height: var(--zmc-bookmarks-h) !important;
+  max-height: var(--zmc-bookmarks-h) !important;
+  padding: 0 8px !important;
+  margin: 0 !important;
+  opacity: 1 !important;
+  background: var(--zmc-toolbar-bg) !important;
+  border-bottom: 1px solid var(--zmc-border) !important;
+}
+
+:root[zenmods-chrome="true"] #PersonalToolbar[collapsed="true"] {
+  display: none !important;
+}
+
+:root[zenmods-chrome="true"]:has(#PersonalToolbar[collapsed="true"]) #nav-bar {
+  border-bottom: 1px solid var(--zmc-border) !important;
+}
+
+:root[zenmods-chrome="true"] #PersonalToolbar .bookmark-item {
+  height: 24px !important;
+  padding: 0 8px !important;
+  margin: 0 1px !important;
+  border-radius: 12px !important;
+  font-size: 12px !important;
+  color: var(--zmc-text) !important;
+}
+
+:root[zenmods-chrome="true"] #PersonalToolbar .bookmark-item:hover {
+  background: var(--zmc-btn-hover) !important;
+}
+
+/* Edge-to-edge Chrome web content (strips Zen rounded frame, borders & gaps) */
+:root[zenmods-chrome="true"] #zen-tabbox-wrapper,
+:root[zenmods-chrome="true"] #tabbrowser-tabbox,
+:root[zenmods-chrome="true"] #tabbrowser-tabpanels,
+:root[zenmods-chrome="true"] #tabbrowser-tabpanels .browserSidebarContainer,
+:root[zenmods-chrome="true"] #tabbrowser-tabpanels .browserContainer,
+:root[zenmods-chrome="true"] #tabbrowser-tabpanels .browserStack,
+:root[zenmods-chrome="true"] #tabbrowser-tabpanels browser {
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  clip-path: none !important;
+}
+
+:root[zenmods-chrome="true"] #zen-tabbox-wrapper {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  width: 100% !important;
+}
+
+/* ==========================================================================
+   7. Chrome Tab Search Panel (#zenmods-tab-search-panel)
+   ========================================================================== */
+
+#zenmods-tab-search-panel {
+  --arrowpanel-padding: 0;
+  --arrowpanel-background: var(--zmc-popup-bg);
+  --arrowpanel-border-radius: 12px;
+}
+
+.zmc-ts {
+  display: flex;
+  flex-direction: column;
+  width: 348px;
+  max-height: min(70vh, 540px);
+  color: var(--zmc-text);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.zmc-ts [hidden] {
+  display: none !important;
+}
+
+.zmc-ts-head {
+  padding: 12px 12px 10px;
+  border-bottom: 1px solid var(--zmc-border);
+}
+
+.zmc-ts-input {
+  width: 100%;
+  box-sizing: border-box;
+  appearance: none;
+  padding: 7px 12px 7px 32px;
+  border: 1px solid var(--zmc-border);
+  border-radius: 9999px;
+  background: var(--zmc-omnibox-bg) url("chrome://browser/skin/zen-icons/search-glass.svg") no-repeat 11px center / 14px;
+  -moz-context-properties: fill;
+  fill: var(--zmc-text-muted);
+  color: var(--zmc-text);
+  font: inherit;
+}
+
+.zmc-ts-input:focus {
+  outline: 2px solid var(--zmc-omnibox-ring);
+  outline-offset: -1px;
+  border-color: transparent;
+}
+
+.zmc-ts-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: 6px 6px 10px;
+}
+
+.zmc-ts-heading {
+  margin: 8px 10px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--zmc-text-muted);
+}
+
+.zmc-ts-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  border-radius: 8px;
+  padding-inline-end: 4px;
+}
+
+.zmc-ts-row:hover,
+.zmc-ts-row[data-selected] {
+  background: var(--zmc-btn-hover);
+}
+
+.zmc-ts-row[data-active] .zmc-ts-title {
+  color: var(--zmc-omnibox-ring);
+  font-weight: 600;
+}
+
+.zmc-ts-main {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 7px 10px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.zmc-ts-icon {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  border-radius: 2px;
+}
+
+.zmc-ts-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.zmc-ts-title,
+.zmc-ts-sub {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.zmc-ts-sub {
+  font-size: 11px;
+  color: var(--zmc-text-muted);
+}
+
+.zmc-ts-close {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--zmc-text-muted);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.zmc-ts-row:is(:hover, [data-selected]) .zmc-ts-close {
+  opacity: 0.8;
+}
+
+.zmc-ts-close:hover {
+  opacity: 1 !important;
+  background: var(--zmc-btn-active);
+  color: var(--zmc-text);
+}
+
+.zmc-ts-empty {
+  margin: 0;
+  padding: 20px 12px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--zmc-text-muted);
+}

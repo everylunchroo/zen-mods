@@ -1,0 +1,22 @@
+/*
+ * Google Chrome logo branding on internal browser pages (about:preferences, about:about, about:support).
+ * Registered as a USER_SHEET by ChromeMode.sys.mjs while zenmods.chrome.enabled is true.
+ */
+
+@-moz-document url-prefix("about:") {
+  img[src*="chrome://branding/content/about-logo"],
+  img[src*="chrome://branding/content/icon"],
+  .logo,
+  #about-logo {
+    content: url("resource://zenmods/assets/chrome-logo-150.png") !important;
+    object-fit: contain !important;
+  }
+
+  #aboutBox #leftBox,
+  .zen-about-logo {
+    background-image: url("resource://zenmods/assets/chrome-logo-150.png") !important;
+    background-size: contain !important;
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+  }
+}

@@ -208,7 +208,14 @@ function setPinned(addon, pinned) {
   }
   const { AREA_ADDONS, AREA_NAVBAR } = lazy.CustomizableUI;
   if (pinned !== (placement.area !== AREA_ADDONS)) {
-    lazy.CustomizableUI.addWidgetToArea(widgetId, pinned ? AREA_NAVBAR : AREA_ADDONS);
+    if (pinned) {
+      // Keep pinned extensions immediately before the Extensions puzzle button, like Chrome.
+      const navIds = lazy.CustomizableUI.getWidgetIdsInArea(AREA_NAVBAR);
+      const hubPos = navIds.indexOf("zenmods-extensions-button");
+      lazy.CustomizableUI.addWidgetToArea(widgetId, AREA_NAVBAR, hubPos >= 0 ? hubPos : undefined);
+    } else {
+      lazy.CustomizableUI.addWidgetToArea(widgetId, AREA_ADDONS);
+    }
   }
 }
 

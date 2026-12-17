@@ -13,6 +13,9 @@ Local mods for [Zen Browser](https://zen-browser.app) on Windows:
 - **Extensions panel** — a toolbar button (Alt+Shift+E) that lists every extension with a filter,
   an on/off switch, pin to toolbar, settings, details and removal, and installs unsigned local
   extensions from a folder, `.xpi` or `.zip` that stay installed across restarts.
+- **Chrome mode** — horizontal top tab strip with curved active tabs, Tab Search (`Ctrl+Shift+A`),
+  Google Chrome icon & branding, Chrome-style omnibox with Tune + Bookmark Star, Downloads,
+  Profile avatar, and vertical 3-dot menu.
 
 ```text
 MCP client ⇄ zen-mcp.exe (stdio) ⇄ HTTP on 127.0.0.1 ⇄ bridge inside Zen ⇄ page actor in each tab
@@ -69,6 +72,8 @@ asks for the `contextMenus` permission only and has a fixed id, so its settings 
 | `zenmods.animations.enabled` | `true` | Load Fluid Motion. |
 | `zenmods.extensions.enabled` | `true` | Load local extensions at startup. Needs a restart. |
 | `zenmods.extensions.hub.enabled` | `true` | Add the Extensions toolbar button and panel. Needs a restart. |
+| `zenmods.chrome.enabled` | `true` | Enable Google Chrome top tabs, visuals, branding, and Tab Search. |
+| `zenmods.chrome.rename-title` | `true` | Replace the "Zen Browser" window title suffix with "Google Chrome". |
 | `mod.fluidmotion.no-page-fade` | unset | Turn off the fade when switching tabs. |
 | `mod.fluidmotion.no-popups` | unset | Turn off menu and panel animations. |
 

@@ -7,6 +7,8 @@
  *   zenmods.animations.enabled bool  load the animations stylesheet (default true)
  *   zenmods.extensions.enabled bool  load local extensions at startup (default true)
  *   zenmods.extensions.hub.enabled bool  add the Extensions toolbar button and panel (default true)
+ *   zenmods.chrome.enabled   bool    enable Google Chrome top tabs, visuals, branding, and Tab Search (default true)
+ *   zenmods.chrome.rename-title bool replace "Zen Browser" title suffix with "Google Chrome" (default true)
  */
 
 const PREF_BRIDGE = "zenmods.bridge.enabled";
@@ -14,6 +16,8 @@ const PREF_NEWTAB = "zenmods.newtab.url";
 const PREF_ANIMATIONS = "zenmods.animations.enabled";
 const PREF_EXTENSIONS = "zenmods.extensions.enabled";
 const PREF_HUB = "zenmods.extensions.hub.enabled";
+const PREF_CHROME = "zenmods.chrome.enabled";
+const PREF_CHROME_TITLE = "zenmods.chrome.rename-title";
 const PREF_ZEN_REPLACE_NEWTAB = "zen.urlbar.replace-newtab";
 const DEFAULT_NEWTAB = "https://www.google.com/";
 const ANIMATIONS_SHEET = "resource://zenmods/animations/chrome.css";
@@ -27,6 +31,8 @@ function setDefaults() {
   defaults.setBoolPref(PREF_ANIMATIONS, true);
   defaults.setBoolPref(PREF_EXTENSIONS, true);
   defaults.setBoolPref(PREF_HUB, true);
+  defaults.setBoolPref(PREF_CHROME, true);
+  defaults.setBoolPref(PREF_CHROME_TITLE, true);
   defaults.setStringPref(PREF_NEWTAB, DEFAULT_NEWTAB);
 }
 
@@ -82,6 +88,11 @@ function onWindowReady(win) {
       console.error("[zen-mods] extensions panel failed to load", error);
     }
   }
+  try {
+    ChromeUtils.importESModule("resource://zenmods/ChromeMode.sys.mjs").applyChromeMode(win);
+  } catch (error) {
+    console.error("[zen-mods] chrome mode failed to load", error);
+  }
   if (Services.prefs.getBoolPref(PREF_EXTENSIONS, true)) {
     // Reports its own failures; a broken extension must not stop the rest of zen-mods.
     ChromeUtils.importESModule("resource://zenmods/Extensions.sys.mjs").loadExtensions();
@@ -104,4 +115,8 @@ export function boot() {
   Services.obs.addObserver(onWindowReady, "browser-delayed-startup-finished");
   Services.prefs.addObserver(PREF_NEWTAB, applyNewTab);
   Services.prefs.addObserver(PREF_ANIMATIONS, () => forEachBrowserWindow(applyAnimations));
+  Services.prefs.addObserver(PREF_CHROME, () => {
+    const { applyChromeMode } = ChromeUtils.importESModule("resource://zenmods/ChromeMode.sys.mjs");
+    forEachBrowserWindow(applyChromeMode);
+  });
 }

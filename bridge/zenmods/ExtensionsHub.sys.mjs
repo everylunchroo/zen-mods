@@ -15,6 +15,7 @@ import {
   triggerAction,
   updateExtensions,
 } from "resource://zenmods/Extensions.sys.mjs";
+import { topWindow } from "resource://zenmods/Tabs.sys.mjs";
 
 const lazy = {};
 ChromeUtils.defineESModuleGetters(lazy, {
@@ -208,6 +209,9 @@ function confirmed(win, button, question) {
 const ACTIONS = {
   async open({ win, hub, item }) {
     hub.panel.hidePopup();
+    // Let the hub panel finish closing and keep window focus before browserAction.openPopup checks activeWindow.
+    await new Promise(resolve => win.setTimeout(resolve, 60));
+    win.focus();
     if (!(item.enabled && item.hasButton && (await triggerAction(win, item.id)))) {
       await openOptions({ id: item.id });
     }
@@ -314,13 +318,16 @@ function buildHub(win) {
       footer(doc),
     ])
   );
-  const hub = { panel, list, count, filter, empty, status, items: new Map(), expanded: null };
+  const hub = { panel, list, count, filter, empty, status, items: new Map(), expanded: null, hiddenAt: 0 };
   panel.addEventListener("click", event => onClick(win, event));
   filter.addEventListener("input", () => applyFilter(hub));
   // Image errors do not bubble, so this listens in the capture phase.
   list.addEventListener("error", event => event.target.classList?.contains("zm-icon") && event.target.src !== FALLBACK_ICON && (event.target.src = FALLBACK_ICON), true);
   panel.addEventListener("popupshown", () => filter.focus());
-  panel.addEventListener("popuphidden", () => doc.getElementById(BUTTON_ID)?.removeAttribute("open"));
+  panel.addEventListener("popuphidden", () => {
+    hub.hiddenAt = Date.now();
+    doc.getElementById(BUTTON_ID)?.removeAttribute("open");
+  });
   doc.getElementById("mainPopupSet").append(panel);
   hubs.set(win, hub);
   return hub;
@@ -333,7 +340,7 @@ async function openHub(win) {
   const button = win.document.getElementById(BUTTON_ID);
   if (button?.getBoundingClientRect().width) {
     button.setAttribute("open", "true");
-    hub.panel.openPopup(button, "bottomright topright", 0, 0, false, false);
+    hub.panel.openPopup(button, "after_end", 0, 4, false, false);
   } else {
     // The button is hidden or was removed from the toolbar: open below the window's top right corner.
     hub.panel.openPopupAtScreen(win.screenX + win.outerWidth - FALLBACK_OFFSET.right, win.screenY + FALLBACK_OFFSET.top, false);
@@ -342,16 +349,26 @@ async function openHub(win) {
 
 /** Opens the Extensions panel in a window, or closes it when it is open. */
 export async function toggleHub(win) {
-  const state = hubs.get(win)?.panel.state;
+  const target = win ?? topWindow();
+  const hub = hubs.get(target);
+  const state = hub?.panel.state;
   if (state === "open" || state === "showing") {
-    hubs.get(win).panel.hidePopup();
+    hub.panel.hidePopup();
+    return;
+  }
+  // Clicking the toolbar button while the panel is open dismisses it on mousedown before command fires.
+  if (hub && Date.now() - hub.hiddenAt < 220) {
     return;
   }
   try {
-    await openHub(win);
+    await openHub(target);
   } catch (error) {
     console.error("[zen-mods] extensions panel failed to open", error);
   }
+}
+
+function windowFromEvent(event) {
+  return event?.target?.ownerDocument?.defaultView ?? event?.target?.documentGlobal ?? event?.view ?? topWindow();
 }
 
 function ensureWidget() {
@@ -366,7 +383,8 @@ function ensureWidget() {
     removable: true,
     label: "Extensions",
     tooltiptext: `Extensions (${SHORTCUT.label})`,
-    onCommand: event => toggleHub(event.target.ownerGlobal),
+    // Gecko 162 removed Element.prototype.ownerGlobal; resolve window via ownerDocument.defaultView.
+    onCommand: event => toggleHub(windowFromEvent(event)),
   });
 }
 
