@@ -68,7 +68,7 @@ function applyOneTimeDefaults() {
   // Chrome-like omnibox & tab previews; user can still override in about:config later.
   Services.prefs.setStringPref("zen.urlbar.behavior", "normal");
   Services.prefs.setBoolPref("browser.tabs.hoverPreview.enabled", true);
-  Services.prefs.setBoolPref("browser.tabs.hoverPreview.showThumbnails", true);
+  Services.prefs.setBoolPref("browser.tabs.hoverPreview.showThumbnails", false);
   Services.prefs.setBoolPref("browser.urlbar.trimURLs", true);
   Services.prefs.setBoolPref("browser.download.autohideButton", false);
   Services.prefs.setBoolPref("zen.view.use-single-toolbar", false);

@@ -16,6 +16,8 @@ Local mods for [Zen Browser](https://zen-browser.app) on Windows:
 - **Chrome mode** — horizontal top tab strip with curved active tabs, Tab Search (`Ctrl+Shift+A`),
   Google Chrome icon & branding, Chrome-style omnibox with Tune + Bookmark Star, Downloads,
   Profile avatar, and vertical 3-dot menu.
+- **Memory Saver** — caps Gecko RAM caches, disables per-process translation workers and idle
+  prelaunched processes, and automatically unloads idle background tabs after 5 minutes.
 
 ```text
 MCP client ⇄ zen-mcp.exe (stdio) ⇄ HTTP on 127.0.0.1 ⇄ bridge inside Zen ⇄ page actor in each tab
@@ -74,6 +76,8 @@ asks for the `contextMenus` permission only and has a fixed id, so its settings 
 | `zenmods.extensions.hub.enabled` | `true` | Add the Extensions toolbar button and panel. Needs a restart. |
 | `zenmods.chrome.enabled` | `true` | Enable Google Chrome top tabs, visuals, branding, and Tab Search. |
 | `zenmods.chrome.rename-title` | `true` | Replace the "Zen Browser" window title suffix with "Google Chrome". |
+| `zenmods.memory.enabled` | `true` | Cap Gecko RAM caches/processes and auto-unload idle background tabs. |
+| `zenmods.memory.unload-after-min` | `5` | Minutes of inactivity before unloading a background tab (`0` disables). |
 | `mod.fluidmotion.no-page-fade` | unset | Turn off the fade when switching tabs. |
 | `mod.fluidmotion.no-popups` | unset | Turn off menu and panel animations. |
 
